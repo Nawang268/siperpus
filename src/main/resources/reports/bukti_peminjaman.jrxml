@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- L1: Bukti peminjaman per nomor transaksi (header = parameter, detail = field per baris) -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="bukti_peminjaman" pageWidth="595" pageHeight="842" columnWidth="515"
+              leftMargin="40" rightMargin="40" topMargin="40" bottomMargin="40">
+
+    <parameter name="NO" class="java.lang.String"/>
+    <parameter name="TANGGAL" class="java.lang.String"/>
+    <parameter name="JATUH_TEMPO" class="java.lang.String"/>
+    <parameter name="PEMINJAM" class="java.lang.String"/>
+    <parameter name="LABEL_INDUK" class="java.lang.String"/>
+    <parameter name="NOMOR_INDUK" class="java.lang.String"/>
+    <parameter name="PETUGAS" class="java.lang.String"/>
+    <parameter name="STATUS" class="java.lang.String"/>
+    <parameter name="TOTAL_UNIT" class="java.lang.Integer"/>
+    <parameter name="TOTAL_DENDA" class="java.lang.Integer"/>
+
+    <field name="nomor" class="java.lang.Integer"/>
+    <field name="kode" class="java.lang.String"/>
+    <field name="judul" class="java.lang.String"/>
+    <field name="jenis" class="java.lang.String"/>
+    <field name="jumlah" class="java.lang.Integer"/>
+    <field name="tglKembali" class="java.lang.String"/>
+    <field name="denda" class="java.lang.Integer"/>
+
+    <title>
+        <band height="140">
+            <staticText>
+                <reportElement x="0" y="0" width="515" height="18"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="11" isBold="true"/></textElement>
+                <text><![CDATA[PERPUSTAKAAN PROGRAM STUDI SISTEM INFORMASI]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" backcolor="#1F4E79" forecolor="#FFFFFF" x="0" y="22" width="515" height="28"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="14" isBold="true"/></textElement>
+                <text><![CDATA[BUKTI PEMINJAMAN KOLEKSI]]></text>
+            </staticText>
+            <staticText><reportElement x="0" y="62" width="90" height="16"/><textElement><font size="10" isBold="true"/></textElement><text><![CDATA[No. Transaksi]]></text></staticText>
+            <textField><reportElement x="90" y="62" width="165" height="16"/><textElement><font size="10"/></textElement><textFieldExpression><![CDATA[": " + $P{NO}]]></textFieldExpression></textField>
+            <staticText><reportElement x="0" y="80" width="90" height="16"/><textElement><font size="10" isBold="true"/></textElement><text><![CDATA[Tanggal Pinjam]]></text></staticText>
+            <textField><reportElement x="90" y="80" width="165" height="16"/><textElement><font size="10"/></textElement><textFieldExpression><![CDATA[": " + $P{TANGGAL}]]></textFieldExpression></textField>
+            <staticText><reportElement x="0" y="98" width="90" height="16"/><textElement><font size="10" isBold="true"/></textElement><text><![CDATA[Jatuh Tempo]]></text></staticText>
+            <textField><reportElement x="90" y="98" width="165" height="16"/><textElement><font size="10"/></textElement><textFieldExpression><![CDATA[": " + $P{JATUH_TEMPO}]]></textFieldExpression></textField>
+            <staticText><reportElement x="0" y="116" width="90" height="16"/><textElement><font size="10" isBold="true"/></textElement><text><![CDATA[Status]]></text></staticText>
+            <textField><reportElement x="90" y="116" width="165" height="16"/><textElement><font size="10"/></textElement><textFieldExpression><![CDATA[": " + $P{STATUS}]]></textFieldExpression></textField>
+            <staticText><reportElement x="270" y="62" width="70" height="16"/><textElement><font size="10" isBold="true"/></textElement><text><![CDATA[Peminjam]]></text></staticText>
+            <textField><reportElement x="340" y="62" width="175" height="16"/><textElement><font size="10"/></textElement><textFieldExpression><![CDATA[": " + $P{PEMINJAM}]]></textFieldExpression></textField>
+            <textField><reportElement x="270" y="80" width="70" height="16"/><textElement><font size="10" isBold="true"/></textElement><textFieldExpression><![CDATA[$P{LABEL_INDUK}]]></textFieldExpression></textField>
+            <textField><reportElement x="340" y="80" width="175" height="16"/><textElement><font size="10"/></textElement><textFieldExpression><![CDATA[": " + $P{NOMOR_INDUK}]]></textFieldExpression></textField>
+            <staticText><reportElement x="270" y="98" width="70" height="16"/><textElement><font size="10" isBold="true"/></textElement><text><![CDATA[Petugas]]></text></staticText>
+            <textField><reportElement x="340" y="98" width="175" height="16"/><textElement><font size="10"/></textElement><textFieldExpression><![CDATA[": " + $P{PETUGAS}]]></textFieldExpression></textField>
+            <line>
+                <reportElement x="0" y="132" width="515" height="1"/>
+            </line>
+        </band>
+    </title>
+
+    <columnHeader>
+        <band height="24">
+            <staticText><reportElement mode="Opaque" backcolor="#DCDCDC" x="0" y="0" width="30" height="24"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement><text><![CDATA[No]]></text></staticText>
+            <staticText><reportElement mode="Opaque" backcolor="#DCDCDC" x="30" y="0" width="60" height="24"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement><text><![CDATA[Kode]]></text></staticText>
+            <staticText><reportElement mode="Opaque" backcolor="#DCDCDC" x="90" y="0" width="195" height="24"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement><text><![CDATA[Judul Koleksi]]></text></staticText>
+            <staticText><reportElement mode="Opaque" backcolor="#DCDCDC" x="285" y="0" width="55" height="24"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement><text><![CDATA[Jenis]]></text></staticText>
+            <staticText><reportElement mode="Opaque" backcolor="#DCDCDC" x="340" y="0" width="30" height="24"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement><text><![CDATA[Jml]]></text></staticText>
+            <staticText><reportElement mode="Opaque" backcolor="#DCDCDC" x="370" y="0" width="75" height="24"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement><text><![CDATA[Tgl Kembali]]></text></staticText>
+            <staticText><reportElement mode="Opaque" backcolor="#DCDCDC" x="445" y="0" width="70" height="24"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement><text><![CDATA[Denda]]></text></staticText>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="22">
+            <textField><reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="30" height="22"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="10"/></textElement><textFieldExpression><![CDATA[$F{nomor}]]></textFieldExpression></textField>
+            <textField><reportElement stretchType="RelativeToBandHeight" x="30" y="0" width="60" height="22"/><box leftPadding="4"><pen lineWidth="0.5"/></box><textElement verticalAlignment="Middle"><font size="10"/></textElement><textFieldExpression><![CDATA[$F{kode}]]></textFieldExpression></textField>
+            <textField textAdjust="StretchHeight"><reportElement stretchType="RelativeToBandHeight" x="90" y="0" width="195" height="22"/><box leftPadding="4"><pen lineWidth="0.5"/></box><textElement verticalAlignment="Middle"><font size="10"/></textElement><textFieldExpression><![CDATA[$F{judul}]]></textFieldExpression></textField>
+            <textField><reportElement stretchType="RelativeToBandHeight" x="285" y="0" width="55" height="22"/><box leftPadding="4"><pen lineWidth="0.5"/></box><textElement verticalAlignment="Middle"><font size="10"/></textElement><textFieldExpression><![CDATA[$F{jenis}]]></textFieldExpression></textField>
+            <textField><reportElement stretchType="RelativeToBandHeight" x="340" y="0" width="30" height="22"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="10"/></textElement><textFieldExpression><![CDATA[$F{jumlah}]]></textFieldExpression></textField>
+            <textField><reportElement stretchType="RelativeToBandHeight" x="370" y="0" width="75" height="22"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="10"/></textElement><textFieldExpression><![CDATA[$F{tglKembali}]]></textFieldExpression></textField>
+            <textField pattern="'Rp'#,##0"><reportElement stretchType="RelativeToBandHeight" x="445" y="0" width="70" height="22"/><box rightPadding="4"><pen lineWidth="0.5"/></box><textElement textAlignment="Right" verticalAlignment="Middle"><font size="10"/></textElement><textFieldExpression><![CDATA[$F{denda}]]></textFieldExpression></textField>
+        </band>
+    </detail>
+
+
+    <pageFooter>
+        <band height="20">
+            <textField>
+                <reportElement x="415" y="0" width="80" height="18"/>
+                <textElement textAlignment="Right"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA["Halaman " + $V{PAGE_NUMBER} + " dari"]]></textFieldExpression>
+            </textField>
+            <textField evaluationTime="Report">
+                <reportElement x="495" y="0" width="20" height="18"/>
+                <textElement textAlignment="Left"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+
+    <summary>
+        <band height="115">
+            <staticText><reportElement x="285" y="10" width="160" height="18"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement><text><![CDATA[Total eksemplar]]></text></staticText>
+            <textField><reportElement x="445" y="10" width="70" height="18"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement><textFieldExpression><![CDATA[$P{TOTAL_UNIT}]]></textFieldExpression></textField>
+            <staticText><reportElement x="285" y="28" width="160" height="18"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement><text><![CDATA[Total denda]]></text></staticText>
+            <textField pattern="'Rp'#,##0"><reportElement x="445" y="28" width="70" height="18"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement><textFieldExpression><![CDATA[$P{TOTAL_DENDA}]]></textFieldExpression></textField>
+            <staticText><reportElement x="265" y="56" width="250" height="16"/><textElement textAlignment="Center"><font size="10"/></textElement><text><![CDATA[Petugas,]]></text></staticText>
+            <textField><reportElement x="265" y="92" width="250" height="16"/><textElement textAlignment="Center"><font size="10" isBold="true" isUnderline="true"/></textElement><textFieldExpression><![CDATA[$P{PETUGAS}]]></textFieldExpression></textField>
+        </band>
+    </summary>
+</jasperReport>
