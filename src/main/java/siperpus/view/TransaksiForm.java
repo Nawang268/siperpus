@@ -8,7 +8,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -129,12 +128,6 @@ public class TransaksiForm extends JFrame {
         p.add(Tampilan.tabelKartu(tabelPinjam), BorderLayout.CENTER);
         p.add(bawah, BorderLayout.SOUTH);
         return p;
-    }
-
-    private JButton aksi(String teks, Runnable r) {
-        JButton b = new JButton(teks);
-        b.addActionListener(e -> r.run());
-        return b;
     }
 
     /** Memuat ulang combo anggota/koleksi (stok terbaru) dan daftar transaksi. */

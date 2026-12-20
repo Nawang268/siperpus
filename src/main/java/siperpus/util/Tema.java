@@ -437,7 +437,7 @@ public final class Tema {
             super.installUI(c);
             comboBox.setRenderer(new BasicComboBoxRenderer.UIResource() {
                 @Override
-                public Component getListCellRendererComponent(JList list, Object value, int index,
+                public Component getListCellRendererComponent(JList<?> list, Object value, int index,
                         boolean selected, boolean fokus) {
                     super.getListCellRendererComponent(list, value, index, selected, false);
                     setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
@@ -475,7 +475,6 @@ public final class Tema {
 
         @Override
         public void paintCurrentValue(Graphics g, Rectangle bounds, boolean hasFocus) {
-            @SuppressWarnings("unchecked")
             javax.swing.ListCellRenderer<Object> r = comboBox.getRenderer();
             Component c = r.getListCellRendererComponent(listBox, comboBox.getSelectedItem(), -1, false, false);
             c.setFont(comboBox.getFont());
