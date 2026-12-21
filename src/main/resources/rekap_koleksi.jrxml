@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- L2 (mode Per Koleksi): rekap peminjaman per judul koleksi pada satu periode. Data dari PeminjamanDao.rekapPerKoleksi(). -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="rekap_koleksi" pageWidth="595" pageHeight="842" columnWidth="515"
+              leftMargin="40" rightMargin="40" topMargin="40" bottomMargin="40">
+
+    <parameter name="PERIODE" class="java.lang.String"/>
+
+    <field name="nomor" class="java.lang.Integer"/>
+    <field name="kode" class="java.lang.String"/>
+    <field name="judul" class="java.lang.String"/>
+    <field name="jenis" class="java.lang.String"/>
+    <field name="jumlahPeminjam" class="java.lang.Integer"/>
+    <field name="totalUnit" class="java.lang.Integer"/>
+    <field name="masihDipinjam" class="java.lang.Integer"/>
+    <field name="totalDenda" class="java.lang.Integer"/>
+
+    <variable name="SUM_UNIT" class="java.lang.Integer" calculation="Sum">
+        <variableExpression><![CDATA[$F{totalUnit}]]></variableExpression>
+    </variable>
+    <variable name="SUM_BELUM" class="java.lang.Integer" calculation="Sum">
+        <variableExpression><![CDATA[$F{masihDipinjam}]]></variableExpression>
+    </variable>
+    <variable name="SUM_DENDA" class="java.lang.Integer" calculation="Sum">
+        <variableExpression><![CDATA[$F{totalDenda}]]></variableExpression>
+    </variable>
+
+    <title>
+        <band height="80">
+            <staticText>
+                <reportElement x="0" y="0" width="515" height="20"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="12" isBold="true"/></textElement>
+                <text><![CDATA[PERPUSTAKAAN PROGRAM STUDI SISTEM INFORMASI]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="0" y="20" width="515" height="20"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="14" isBold="true"/></textElement>
+                <text><![CDATA[REKAP PEMINJAMAN PER KOLEKSI]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="0" y="42" width="515" height="18"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10"/></textElement>
+                <textFieldExpression><![CDATA["Periode: " + $P{PERIODE}]]></textFieldExpression>
+            </textField>
+            <line><reportElement x="0" y="66" width="515" height="1"/></line>
+        </band>
+    </title>
+
+    <columnHeader>
+        <band height="30">
+            <staticText><reportElement mode="Opaque" backcolor="#DCDCDC" x="0" y="0" width="28" height="30"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><text><![CDATA[No]]></text></staticText>
+            <staticText><reportElement mode="Opaque" backcolor="#DCDCDC" x="28" y="0" width="52" height="30"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><text><![CDATA[Kode]]></text></staticText>
+            <staticText><reportElement mode="Opaque" backcolor="#DCDCDC" x="80" y="0" width="165" height="30"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><text><![CDATA[Judul Koleksi]]></text></staticText>
+            <staticText><reportElement mode="Opaque" backcolor="#DCDCDC" x="245" y="0" width="62" height="30"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><text><![CDATA[Jenis]]></text></staticText>
+            <staticText><reportElement mode="Opaque" backcolor="#DCDCDC" x="307" y="0" width="52" height="30"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><text><![CDATA[Peminjam]]></text></staticText>
+            <staticText><reportElement mode="Opaque" backcolor="#DCDCDC" x="359" y="0" width="52" height="30"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><text><![CDATA[Total Eks.]]></text></staticText>
+            <staticText><reportElement mode="Opaque" backcolor="#DCDCDC" x="411" y="0" width="52" height="30"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><text><![CDATA[Belum Kembali]]></text></staticText>
+            <staticText><reportElement mode="Opaque" backcolor="#DCDCDC" x="463" y="0" width="52" height="30"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><text><![CDATA[Denda]]></text></staticText>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="22">
+            <textField><reportElement stretchType="RelativeToBandHeight" x="0" y="0" width="28" height="22"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="10"/></textElement><textFieldExpression><![CDATA[$F{nomor}]]></textFieldExpression></textField>
+            <textField><reportElement stretchType="RelativeToBandHeight" x="28" y="0" width="52" height="22"/><box leftPadding="4"><pen lineWidth="0.5"/></box><textElement verticalAlignment="Middle"><font size="10"/></textElement><textFieldExpression><![CDATA[$F{kode}]]></textFieldExpression></textField>
+            <textField isStretchWithOverflow="true"><reportElement stretchType="RelativeToBandHeight" x="80" y="0" width="165" height="22"/><box leftPadding="4"><pen lineWidth="0.5"/></box><textElement verticalAlignment="Middle"><font size="10"/></textElement><textFieldExpression><![CDATA[$F{judul}]]></textFieldExpression></textField>
+            <textField><reportElement stretchType="RelativeToBandHeight" x="245" y="0" width="62" height="22"/><box leftPadding="4"><pen lineWidth="0.5"/></box><textElement verticalAlignment="Middle"><font size="10"/></textElement><textFieldExpression><![CDATA[$F{jenis}]]></textFieldExpression></textField>
+            <textField><reportElement stretchType="RelativeToBandHeight" x="307" y="0" width="52" height="22"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="10"/></textElement><textFieldExpression><![CDATA[$F{jumlahPeminjam}]]></textFieldExpression></textField>
+            <textField><reportElement stretchType="RelativeToBandHeight" x="359" y="0" width="52" height="22"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{totalUnit}]]></textFieldExpression></textField>
+            <textField><reportElement stretchType="RelativeToBandHeight" x="411" y="0" width="52" height="22"/><box><pen lineWidth="0.5"/></box><textElement textAlignment="Center" verticalAlignment="Middle"><font size="10"/></textElement><textFieldExpression><![CDATA[$F{masihDipinjam}]]></textFieldExpression></textField>
+            <textField pattern="'Rp'#,##0"><reportElement stretchType="RelativeToBandHeight" x="463" y="0" width="52" height="22"/><box rightPadding="3"><pen lineWidth="0.5"/></box><textElement textAlignment="Right" verticalAlignment="Middle"><font size="9"/></textElement><textFieldExpression><![CDATA[$F{totalDenda}]]></textFieldExpression></textField>
+        </band>
+    </detail>
+
+    <pageFooter>
+        <band height="20">
+            <textField>
+                <reportElement x="415" y="0" width="80" height="18"/>
+                <textElement textAlignment="Right"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA["Halaman " + $V{PAGE_NUMBER} + " dari"]]></textFieldExpression>
+            </textField>
+            <textField evaluationTime="Report">
+                <reportElement x="495" y="0" width="20" height="18"/>
+                <textElement textAlignment="Left"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+
+    <summary>
+        <band height="40">
+            <staticText><reportElement x="207" y="10" width="152" height="20"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement><text><![CDATA[Jumlah]]></text></staticText>
+            <textField><reportElement x="359" y="10" width="52" height="20"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement><textFieldExpression><![CDATA[$V{SUM_UNIT}]]></textFieldExpression></textField>
+            <textField><reportElement x="411" y="10" width="52" height="20"/><textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement><textFieldExpression><![CDATA[$V{SUM_BELUM}]]></textFieldExpression></textField>
+            <textField pattern="'Rp'#,##0"><reportElement x="463" y="10" width="52" height="20"/><textElement textAlignment="Right" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><textFieldExpression><![CDATA[$V{SUM_DENDA}]]></textFieldExpression></textField>
+        </band>
+    </summary>
+</jasperReport>

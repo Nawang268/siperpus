@@ -13,18 +13,13 @@ import java.util.List;
 import siperpus.model.DetailPeminjaman;
 import siperpus.model.Peminjaman;
 import siperpus.model.RekapAnggota;
+import siperpus.model.RekapKoleksi;
 import siperpus.util.Koneksi;
 
-/**
- * Akses tabel peminjaman dan detail_peminjaman.
- * Method penulisan menerima Connection supaya PeminjamanService bisa
- * menjalankannya dalam satu transaksi JDBC.
- */
 public class PeminjamanDao {
     private final AnggotaDao anggotaDao = new AnggotaDao();
     private final PetugasDao petugasDao = new PetugasDao();
 
-    // ------------------------- penulisan (dalam transaksi) -------------------------
     public void insertHeader(Connection c, Peminjaman p) throws SQLException {
         String sql = "INSERT INTO peminjaman (no_peminjaman, tanggal, tgl_jatuh_tempo, id_anggota, id_petugas, status) "
                 + "VALUES (?,?,?,?,?,?)";
@@ -76,8 +71,6 @@ public class PeminjamanDao {
         }
     }
 
-    // ------------------------------- pembacaan -------------------------------
-    /** Jumlah baris peminjaman dengan awalan nomor tertentu (untuk nomor urut). */
     public int hitungDenganAwalan(Connection c, String awalan) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement("SELECT COUNT(*) FROM peminjaman WHERE no_peminjaman LIKE ?")) {
             ps.setString(1, awalan + "%");
@@ -88,7 +81,6 @@ public class PeminjamanDao {
         }
     }
 
-    /** Total unit koleksi yang saat ini masih dipinjam oleh seorang anggota. */
     public int jumlahUnitAktif(Connection c, int idAnggota) throws SQLException {
         String sql = "SELECT COALESCE(SUM(d.jumlah),0) FROM detail_peminjaman d "
                 + "JOIN peminjaman p ON p.no_peminjaman = d.no_peminjaman "
@@ -164,11 +156,6 @@ public class PeminjamanDao {
         }
     }
 
-    /**
-     * Laporan L2: rekap per anggota pada periode tertentu.
-     * JOIN 3 tabel (peminjaman, anggota, detail_peminjaman) + COUNT/SUM/GROUP BY.
-     * COUNT(DISTINCT ...) mencegah hitungan ganda akibat JOIN ke detail.
-     */
     public List<RekapAnggota> rekapPerAnggota(LocalDate awal, LocalDate akhir) throws SQLException {
         String sql = "SELECT a.id, a.nama, a.jenis, "
                 + "COUNT(DISTINCT p.no_peminjaman) AS jumlah_pinjam, "
@@ -189,6 +176,34 @@ public class PeminjamanDao {
                 while (rs.next()) {
                     hasil.add(new RekapAnggota(rs.getInt("id"), rs.getString("nama"), rs.getString("jenis"),
                             rs.getInt("jumlah_pinjam"), rs.getInt("total_unit"), rs.getInt("total_denda")));
+                }
+            }
+        }
+        return hasil;
+    }
+
+    public List<RekapKoleksi> rekapPerKoleksi(LocalDate awal, LocalDate akhir) throws SQLException {
+        String sql = "SELECT k.kode, k.judul, k.jenis, "
+                + "COUNT(DISTINCT p.id_anggota) AS jumlah_peminjam, "
+                + "SUM(d.jumlah) AS total_unit, "
+                + "SUM(CASE WHEN d.tgl_kembali IS NULL THEN d.jumlah ELSE 0 END) AS masih_dipinjam, "
+                + "SUM(d.denda) AS total_denda "
+                + "FROM detail_peminjaman d "
+                + "JOIN koleksi k ON k.kode = d.kode_koleksi "
+                + "JOIN peminjaman p ON p.no_peminjaman = d.no_peminjaman "
+                + "WHERE p.tanggal BETWEEN ? AND ? "
+                + "GROUP BY k.kode, k.judul, k.jenis "
+                + "ORDER BY total_unit DESC, k.judul";
+        List<RekapKoleksi> hasil = new ArrayList<>();
+        try (Connection c = Koneksi.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setDate(1, Date.valueOf(awal));
+            ps.setDate(2, Date.valueOf(akhir));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    hasil.add(new RekapKoleksi(rs.getString("kode"), rs.getString("judul"), rs.getString("jenis"),
+                            rs.getInt("jumlah_peminjam"), rs.getInt("total_unit"),
+                            rs.getInt("masih_dipinjam"), rs.getInt("total_denda")));
                 }
             }
         }

@@ -22,12 +22,13 @@ import siperpus.dao.PeminjamanDao;
 import siperpus.model.DetailPeminjaman;
 import siperpus.model.Peminjaman;
 import siperpus.model.RekapAnggota;
+import siperpus.model.RekapKoleksi;
 
 /**
  * Laporan dengan JasperReports. Template ada di src/main/resources/reports/*.jrxml
  * (dapat diedit dengan Jaspersoft Studio). JRXML dikompilasi saat pertama dipakai,
  * diisi dengan data dari DAO, lalu dapat dipratinjau (PratinjauLaporan), dicetak, atau diekspor PDF.
- *   L1 = bukti_peminjaman.jrxml, L2 = rekap_periode.jrxml
+ *   L1 = bukti_peminjaman.jrxml, L2 = rekap_periode.jrxml (per anggota) / rekap_koleksi.jrxml (per koleksi)
  */
 public class LaporanService {
     private static final Locale INDONESIA = Locale.forLanguageTag("id-ID");
@@ -94,6 +95,35 @@ public class LaporanService {
             baris.add(b);
         }
         return JasperFillManager.fillReport(muatTemplate("rekap_periode"), param, new JRMapCollectionDataSource(baris));
+    }
+
+    /** L2 (mode Per Koleksi): ambil data rekap per judul koleksi untuk periode tertentu. */
+    public List<RekapKoleksi> rekapKoleksi(LocalDate awal, LocalDate akhir) throws SQLException {
+        if (awal == null || akhir == null) throw new IllegalArgumentException("Tanggal awal dan akhir harus diisi");
+        if (akhir.isBefore(awal)) throw new IllegalArgumentException("Tanggal akhir tidak boleh sebelum tanggal awal");
+        return peminjamanDao.rekapPerKoleksi(awal, akhir);
+    }
+
+    /** L2 (mode Per Koleksi): mengisi template rekap_koleksi dengan data hasil rekapKoleksi(). */
+    public JasperPrint cetakRekapKoleksi(LocalDate awal, LocalDate akhir, List<RekapKoleksi> data) throws JRException {
+        Map<String, Object> param = parameterDasar();
+        param.put("PERIODE", awal + " s.d. " + akhir);
+
+        List<Map<String, ?>> baris = new ArrayList<>();
+        int urut = 1;
+        for (RekapKoleksi r : data) {
+            Map<String, Object> b = new HashMap<>();
+            b.put("nomor", urut++);
+            b.put("kode", r.kode());
+            b.put("judul", r.judul());
+            b.put("jenis", r.jenis());
+            b.put("jumlahPeminjam", r.jumlahPeminjam());
+            b.put("totalUnit", r.totalUnit());
+            b.put("masihDipinjam", r.masihDipinjam());
+            b.put("totalDenda", r.totalDenda());
+            baris.add(b);
+        }
+        return JasperFillManager.fillReport(muatTemplate("rekap_koleksi"), param, new JRMapCollectionDataSource(baris));
     }
 
     /** Ekspor hasil laporan ke file PDF pada lokasi yang dipilih pengguna. */

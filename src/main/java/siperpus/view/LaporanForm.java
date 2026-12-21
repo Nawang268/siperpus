@@ -20,6 +20,7 @@ import net.sf.jasperreports.engine.JasperPrint;
 import siperpus.dao.PeminjamanDao;
 import siperpus.model.Peminjaman;
 import siperpus.model.RekapAnggota;
+import siperpus.model.RekapKoleksi;
 import siperpus.service.LaporanService;
 import siperpus.util.Berkas;
 import siperpus.util.Format;
@@ -42,6 +43,11 @@ public class LaporanForm extends JFrame {
             Tabel.model("No", "Nama", "Jenis", "Jumlah Pinjam", "Total Eksemplar", "Total Denda");
     private final JTable tabel = Tabel.buat(model);
     private final JLabel lblRingkasan = Tampilan.catatan("Tekan Tampilkan untuk melihat hasil rekap di tabel ini.");
+    private static final String[] KOLOM_ANGGOTA =
+            {"No", "Nama", "Jenis", "Jumlah Pinjam", "Total Eksemplar", "Total Denda"};
+    private static final String[] KOLOM_KOLEKSI =
+            {"No", "Kode", "Judul", "Jenis", "Peminjam", "Dipinjam", "Belum Kembali", "Denda"};
+    private final JComboBox<String> cmbRekap = new JComboBox<>(new String[]{"Per Anggota", "Per Koleksi"});
 
     public LaporanForm() {
         setTitle("Laporan");
@@ -89,7 +95,8 @@ public class LaporanForm extends JFrame {
     }
 
     private JPanel panelRekap() {
-        JPanel filter = Tampilan.sebaris("Dari", txtAwal, "sampai", txtAkhir,
+        cmbRekap.addActionListener(e -> gantiJenisRekap());
+        JPanel filter = Tampilan.sebaris("Rekap", cmbRekap, "Dari", txtAwal, "sampai", txtAkhir,
                 Tampilan.tombol("Tampilkan", this::tampilkanRekap),
                 Tampilan.catatan("format yyyy-MM-dd"));
 
@@ -164,6 +171,10 @@ public class LaporanForm extends JFrame {
     }
 
     private void tampilkanRekap() {
+        if (perKoleksi()) {
+            tampilkanRekapKoleksi();
+            return;
+        }
         try {
             LocalDate awal = Format.parseTanggal(txtAwal.getText(), "Tanggal awal");
             LocalDate akhir = Format.parseTanggal(txtAkhir.getText(), "Tanggal akhir");
@@ -192,6 +203,10 @@ public class LaporanForm extends JFrame {
     }
 
     private void pratinjauRekap() {
+        if (perKoleksi()) {
+            pratinjauRekapKoleksi();
+            return;
+        }
         try {
             LocalDate awal = Format.parseTanggal(txtAwal.getText(), "Tanggal awal");
             LocalDate akhir = Format.parseTanggal(txtAkhir.getText(), "Tanggal akhir");
@@ -205,11 +220,94 @@ public class LaporanForm extends JFrame {
     }
 
     private void simpanRekap() {
+        if (perKoleksi()) {
+            simpanRekapKoleksi();
+            return;
+        }
         try {
             LocalDate awal = Format.parseTanggal(txtAwal.getText(), "Tanggal awal");
             LocalDate akhir = Format.parseTanggal(txtAkhir.getText(), "Tanggal akhir");
             JasperPrint print = service.cetakRekap(awal, akhir, ambilRekap(awal, akhir));
             File file = Berkas.pilihSimpan(this, "rekap_" + awal + "_sd_" + akhir + ".pdf");
+            if (file == null) {
+                return;
+            }
+            service.eksporPdf(print, file);
+            Berkas.setelahSimpan(this, file);
+        } catch (IllegalArgumentException ex) {
+            Pesan.peringatan(this, ex.getMessage());
+        } catch (SQLException | JRException | IOException ex) {
+            Pesan.error(this, ex);
+        }
+    }
+
+    // ------------------------ L2 mode Per Koleksi (dropdown) ------------------------
+    private boolean perKoleksi() {
+        return cmbRekap.getSelectedIndex() == 1;
+    }
+
+    /** Dipanggil saat dropdown "Rekap" diganti: ganti judul kolom tabel dan kosongkan hasil lama. */
+    private void gantiJenisRekap() {
+        model.setRowCount(0);
+        if (perKoleksi()) {
+            model.setColumnIdentifiers(KOLOM_KOLEKSI);
+            Tabel.lebar(tabel, 45, 80, 260, 95, 90, 90, 120, 90);
+        } else {
+            model.setColumnIdentifiers(KOLOM_ANGGOTA);
+            Tabel.lebar(tabel, 50, 260, 120, 130, 140, 130);
+        }
+        lblRingkasan.setText("Tekan Tampilkan untuk melihat hasil rekap di tabel ini.");
+    }
+
+    private void tampilkanRekapKoleksi() {
+        try {
+            LocalDate awal = Format.parseTanggal(txtAwal.getText(), "Tanggal awal");
+            LocalDate akhir = Format.parseTanggal(txtAkhir.getText(), "Tanggal akhir");
+            List<RekapKoleksi> hasil = service.rekapKoleksi(awal, akhir);
+            model.setRowCount(0);
+            int no = 1;
+            int unit = 0;
+            int belum = 0;
+            int denda = 0;
+            for (RekapKoleksi r : hasil) {
+                model.addRow(new Object[]{no++, r.kode(), r.judul(), r.jenis(), r.jumlahPeminjam(), r.totalUnit(),
+                    r.masihDipinjam(), Format.rupiah(r.totalDenda())});
+                unit += r.totalUnit();
+                belum += r.masihDipinjam();
+                denda += r.totalDenda();
+            }
+            if (hasil.isEmpty()) {
+                lblRingkasan.setText("Tidak ada peminjaman pada periode tersebut.");
+            } else {
+                lblRingkasan.setText(hasil.size() + " judul  \u00B7  " + unit + " eksemplar dipinjam ("
+                        + belum + " belum kembali)  \u00B7  denda " + Format.rupiah(denda));
+            }
+        } catch (IllegalArgumentException ex) {
+            Pesan.peringatan(this, ex.getMessage());
+        } catch (SQLException ex) {
+            Pesan.error(this, ex);
+        }
+    }
+
+    private void pratinjauRekapKoleksi() {
+        try {
+            LocalDate awal = Format.parseTanggal(txtAwal.getText(), "Tanggal awal");
+            LocalDate akhir = Format.parseTanggal(txtAkhir.getText(), "Tanggal akhir");
+            JasperPrint print = service.cetakRekapKoleksi(awal, akhir, service.rekapKoleksi(awal, akhir));
+            new PratinjauLaporan("Rekap Per Koleksi " + awal + " s.d. " + akhir, print).setVisible(true);
+        } catch (IllegalArgumentException ex) {
+            Pesan.peringatan(this, ex.getMessage());
+        } catch (SQLException | JRException ex) {
+            Pesan.error(this, ex);
+        }
+    }
+
+    private void simpanRekapKoleksi() {
+        try {
+            LocalDate awal = Format.parseTanggal(txtAwal.getText(), "Tanggal awal");
+            LocalDate akhir = Format.parseTanggal(txtAkhir.getText(), "Tanggal akhir");
+            JasperPrint print = service.cetakRekapKoleksi(awal, akhir, service.rekapKoleksi(awal, akhir));
+            File file = Berkas.pilihSimpan(this, "rekap_koleksi_" + awal + "_sd_" + akhir + ".pdf");
             if (file == null) {
                 return;
             }
